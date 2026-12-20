@@ -8,4 +8,4 @@ window.SITE_CONFIG = {
 // OPTIONAL: get an email whenever someone sends an enquiry or booking request.
 // 1) Go to https://web3forms.com, enter HER email, and they email you an access key (free, 250 messages/month).
 // 2) Paste the key between the quotes. Leave it empty to turn email alerts off (messages still appear in the admin area).
-window.SITE_CONFIG.NOTIFY_ACCESS_KEY = "";
+window.SITE_CONFIG.NOTIFY_ACCESS_KEY = "ee5436b9-46fe-4d10-abe0-b5e6ef4ddc17";
