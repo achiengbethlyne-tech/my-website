@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountant</title>
+<meta name="description" content="Professional accounting support: bookkeeping, tax returns support, payroll and reporting.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand" id="brand">Accountant</a>
+    <button class="burger" id="burger" aria-label="Menu" type="button">&#9776;</button>
+    <nav id="menu">
+      <a href="#about">About</a>
+      <a href="#services" id="nav-services">Services</a>
+      <a href="#experience" id="nav-experience">Experience</a>
+      <a href="#education" id="nav-education">Education</a>
+      <a href="#resources" id="nav-resources">Resources</a>
+      <a href="#documents" id="nav-documents">Documents</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="eyebrow" id="heroTitle"></p>
+        <h1 id="heroName">Loading…</h1>
+        <p class="lead" id="heroTagline"></p>
+        <div class="btns">
+          <a class="btn btn-primary" id="cvBtn" href="#" hidden>View CV</a>
+          <a class="btn btn-light" id="waBtn" target="_blank" rel="noopener" hidden>WhatsApp Me</a>
+          <a class="btn btn-ghost" id="bookBtn" href="#contact">Book a consultation</a>
+        </div>
+      </div>
+      <div class="hero-photo" id="heroPhoto"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <h2>About me</h2>
+      <p class="prose" id="bio"></p>
+      <div class="badge" id="cpaStatus" hidden></div>
+      <div class="chips" id="skills"></div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="services">
+    <div class="wrap">
+      <h2>Services</h2>
+      <div class="grid" id="servicesList"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="experience">
+    <div class="wrap">
+      <h2>Experience</h2>
+      <div class="timeline" id="experienceList"></div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="education">
+    <div class="wrap">
+      <h2>Education</h2>
+      <div class="grid g3" id="educationList"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="resources">
+    <div class="wrap">
+      <h2>Tips &amp; resources</h2>
+      <div id="resourcesList"></div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="documents">
+    <div class="wrap">
+      <h2>Documents</h2>
+      <div class="grid" id="documentsList"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <h2>Contact</h2>
+        <p class="muted">Looking to hire me or work with me? Send a message and I will reply as soon as I can.</p>
+        <ul class="contact-list" id="contactList"></ul>
+      </div>
+      <form class="card" id="contactForm" novalidate>
+        <label class="fld"><span>Your name</span><input type="text" name="name" maxlength="100" required></label>
+        <label class="fld"><span>Phone or email</span><input type="text" name="contact" maxlength="150" required></label>
+        <label class="fld"><span>I am contacting you about</span>
+          <select name="kind" id="kindSel">
+            <option>Book a consultation</option>
+            <option>Hiring me for a job</option>
+            <option>Your accounting services</option>
+            <option>A general question</option>
+          </select>
+        </label>
+        <div class="grid2" id="bookFields">
+          <label class="fld"><span>Preferred date</span><input type="date" name="pdate"></label>
+          <label class="fld"><span>Preferred time</span>
+            <select name="ptime"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+          </label>
+        </div>
+        <label class="fld"><span>Message</span><textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+        <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn primary" type="submit">Send message</button>
+        <p class="msg" id="formMsg"></p>
+        <a class="btn sm" id="waAfter" target="_blank" rel="noopener" hidden>Also send this on WhatsApp</a>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="cvModal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>Curriculum Vitae</strong>
+      <div class="row-act">
+        <button class="btn sm" id="cvDl" type="button" hidden>Download</button>
+        <button class="btn sm" id="cvClose" type="button">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="cvBody"></div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/public.js"></script>
+</body>
+</html>

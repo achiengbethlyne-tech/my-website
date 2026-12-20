@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site admin</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin">
+<div id="toast" class="toast"></div>
+
+<p id="loading" class="wrap-sm muted">Loading…</p>
+
+<!-- Login -->
+<section id="authView" class="wrap-sm" hidden>
+  <div class="card">
+    <h2>Admin login</h2>
+    <form id="loginForm">
+      <label class="fld"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="fld"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Log in</button>
+    </form>
+    <p><button class="linkbtn" id="showForgot" type="button">Forgot password?</button></p>
+    <form id="forgotForm" hidden>
+      <label class="fld"><span>Your admin email</span><input type="email" name="email" required></label>
+      <button class="btn primary" type="submit">Send reset link</button>
+      <button class="linkbtn" id="hideForgot" type="button">Back to login</button>
+    </form>
+    <p class="msg" id="authMsg"></p>
+  </div>
+</section>
+
+<!-- Set new password after reset link -->
+<section id="recoveryView" class="wrap-sm" hidden>
+  <div class="card">
+    <h2>Set a new password</h2>
+    <form id="recForm">
+      <label class="fld"><span>New password (at least 8 characters)</span><input type="password" name="pw" minlength="8" autocomplete="new-password" required></label>
+      <label class="fld"><span>Confirm new password</span><input type="password" name="pw2" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn primary" type="submit">Save password</button>
+    </form>
+    <p class="msg" id="recMsg"></p>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<div id="appView" hidden>
+  <div class="admin-top">
+    <div class="wrap">
+      <strong>Site admin</strong>
+      <div>
+        <a class="btn" href="index.html" target="_blank" rel="noopener">View site</a>
+        <button class="btn" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <button data-tab="profile" type="button">Profile</button>
+      <button data-tab="services" type="button">Services</button>
+      <button data-tab="experience" type="button">Experience</button>
+      <button data-tab="education" type="button">Education</button>
+      <button data-tab="resources" type="button">Resources</button>
+      <button data-tab="documents" type="button">Documents</button>
+      <button data-tab="messages" type="button">Messages</button>
+      <button data-tab="account" type="button">Account</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
