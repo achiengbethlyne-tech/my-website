@@ -48,6 +48,30 @@
     return { x: x0, y: 0, w: x1 - x0 + 1, h: hgt };
   }
 
+  // draw a page as vector graphics: stays perfectly sharp at any zoom (falls back to a bitmap if unavailable)
+  async function vectorPage(page, tw) {
+    try {
+      if (!pdfjsLib.SVGGraphics) return null;
+      var vp = page.getViewport({ scale: 1.5 });
+      var g = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
+      var svg = await g.getSVG(await page.getOperatorList(), vp);
+      svg.style.cssText = 'position:absolute;left:-9999px;visibility:hidden';
+      document.body.append(svg);
+      var bb = svg.getBBox(); svg.remove();
+      if (!(bb.width > 20 && bb.height > 20)) return null;
+      var pad = 14, x = Math.max(0, bb.x - pad), w = Math.min(vp.width - x, bb.width + 2 * pad);
+      var y = Math.max(0, bb.y - pad), hh = Math.min(vp.height - y, bb.height + 2 * pad);
+      svg.setAttribute('viewBox', x + ' ' + y + ' ' + w + ' ' + hh);
+      svg.removeAttribute('width'); svg.removeAttribute('height');
+      svg.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none';
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      var wrap = h('div', { class: 'cv-page' });
+      wrap.style.width = tw + 'px'; wrap.style.height = (hh * tw / w) + 'px'; wrap.style.maxWidth = 'none';
+      wrap.append(svg);
+      return wrap;
+    } catch (e) { return null; }
+  }
+
   async function showCv(url, isAdmin, path) {
     var body = $('#cvBody'), dl = $('#cvDl');
     body.replaceChildren(h('p', { class: 'muted' }, 'Loading CV\u2026'));
@@ -60,15 +84,18 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
       var pdf = await pdfjsLib.getDocument(url).promise;
       $('#cvZp').hidden = $('#cvZm').hidden = false;
-      var steps = [1, 1.5, 2, 3], zi = 0, busy = false;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var steps = [1, 1.5, 2, 3, 4], zi = 0, busy = false;
+      var dpr = Math.min(window.devicePixelRatio || 1, 3);
       var draw = async function () {
         if (busy) return; busy = true;
         var base = Math.min(body.clientWidth - 24, 880), left = body.scrollLeft;
         var holder = document.createDocumentFragment();
         for (var i = 1; i <= pdf.numPages; i++) {
           var page = await pdf.getPage(i);
-          var fullW = Math.min(base * steps[zi] * 1.3, 2200 / dpr);
+          var tw = base * steps[zi];
+          var sv = await vectorPage(page, tw);
+          if (sv) { holder.append(sv); continue; }
+          var fullW = Math.min(tw * 1.3, 3300 / dpr);
           var vp = page.getViewport({ scale: (fullW / page.getViewport({ scale: 1 }).width) * dpr });
           var big = document.createElement('canvas'); big.width = Math.ceil(vp.width); big.height = Math.ceil(vp.height);
           await page.render({ canvasContext: big.getContext('2d'), viewport: vp }).promise;
@@ -76,7 +103,7 @@
           var cv = h('canvas', { class: 'cv-page' });
           cv.width = box.w; cv.height = box.h;
           cv.getContext('2d').drawImage(big, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
-          var tw = base * steps[zi]; cv.style.width = tw + 'px'; cv.style.height = (box.h * tw / box.w) + 'px'; cv.style.maxWidth = 'none';
+          cv.style.width = tw + 'px'; cv.style.height = (box.h * tw / box.w) + 'px'; cv.style.maxWidth = 'none';
           holder.append(cv);
         }
         body.replaceChildren(holder); body.scrollLeft = left; busy = false;
