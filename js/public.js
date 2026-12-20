@@ -35,29 +35,55 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCv(); });
   $('#cvBody').addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
+  // crop the empty white border of a rendered page so the text can use the full screen width
+  function trim(c, pad) {
+    var w = c.width, hgt = c.height, d = c.getContext('2d').getImageData(0, 0, w, hgt).data;
+    var x0 = w, x1 = 0, y0 = hgt, y1 = 0;
+    for (var y = 0; y < hgt; y++) for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4;
+      if (d[i + 3] > 0 && (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 <= x0 || y1 <= y0) return { x: 0, y: 0, w: w, h: hgt };
+    x0 = Math.max(0, x0 - pad); x1 = Math.min(w - 1, x1 + pad);
+    return { x: x0, y: 0, w: x1 - x0 + 1, h: hgt };
+  }
+
   async function showCv(url, isAdmin, path) {
     var body = $('#cvBody'), dl = $('#cvDl');
     body.replaceChildren(h('p', { class: 'muted' }, 'Loading CV\u2026'));
     $('#cvModal').hidden = false; document.body.classList.add('noscroll');
-    dl.hidden = !isAdmin;
+    dl.hidden = !isAdmin; $('#cvZp').hidden = $('#cvZm').hidden = true;
     dl.onclick = function () { downloadFile(url, (path || 'cv').split('/').pop().replace(/^\d+-/, '')); };
     try {
       if (/\.(png|jpe?g|webp)(\?|$)/i.test(url)) { body.replaceChildren(h('img', { class: 'cv-img', src: url, alt: 'CV', draggable: 'false' })); return; }
       if (!/\.pdf(\?|$)/i.test(url)) throw new Error('nopreview');
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
       var pdf = await pdfjsLib.getDocument(url).promise;
-      var width = Math.min(body.clientWidth - 24, 880), dpr = window.devicePixelRatio || 1;
-      body.replaceChildren();
-      for (var i = 1; i <= pdf.numPages; i++) {
-        var page = await pdf.getPage(i);
-        var scale = width / page.getViewport({ scale: 1 }).width;
-        var vp = page.getViewport({ scale: scale * dpr });
-        var cv = h('canvas', { class: 'cv-page' });
-        cv.width = vp.width; cv.height = vp.height;
-        cv.style.width = width + 'px'; cv.style.height = (vp.height / dpr) + 'px';
-        body.append(cv);
-        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-      }
+      $('#cvZp').hidden = $('#cvZm').hidden = false;
+      var steps = [1, 1.5, 2, 3], zi = 0, busy = false;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var draw = async function () {
+        if (busy) return; busy = true;
+        var base = Math.min(body.clientWidth - 24, 880), left = body.scrollLeft;
+        var holder = document.createDocumentFragment();
+        for (var i = 1; i <= pdf.numPages; i++) {
+          var page = await pdf.getPage(i);
+          var fullW = Math.min(base * steps[zi] * 1.3, 2200 / dpr);
+          var vp = page.getViewport({ scale: (fullW / page.getViewport({ scale: 1 }).width) * dpr });
+          var big = document.createElement('canvas'); big.width = Math.ceil(vp.width); big.height = Math.ceil(vp.height);
+          await page.render({ canvasContext: big.getContext('2d'), viewport: vp }).promise;
+          var box = trim(big, Math.round(10 * dpr));
+          var cv = h('canvas', { class: 'cv-page' });
+          cv.width = box.w; cv.height = box.h;
+          cv.getContext('2d').drawImage(big, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+          var tw = base * steps[zi]; cv.style.width = tw + 'px'; cv.style.height = (box.h * tw / box.w) + 'px'; cv.style.maxWidth = 'none';
+          holder.append(cv);
+        }
+        body.replaceChildren(holder); body.scrollLeft = left; busy = false;
+      };
+      $('#cvZp').onclick = function () { if (zi < steps.length - 1) { zi++; draw(); } };
+      $('#cvZm').onclick = function () { if (zi > 0) { zi--; draw(); } };
+      await draw();
     } catch (err) {
       body.replaceChildren(h('p', { class: 'err' }, 'The CV preview is not available right now. Please contact me for a copy.'));
     }
