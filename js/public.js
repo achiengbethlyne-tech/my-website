@@ -217,7 +217,7 @@
     var lines = ['Type: ' + d.kind, 'Name: ' + d.name, 'Contact: ' + d.contact];
     if (d.preferred_date || d.preferred_time) lines.push('Preferred: ' + [d.preferred_date, d.preferred_time].filter(Boolean).join(' '));
     lines.push('', d.message);
-    var body = { access_key: key, subject: 'New website enquiry: ' + d.kind, from_name: 'Website', name: d.name, message: lines.join('\n') };
+    var body = { access_key: key, subject: d.kind, from_name: 'Accounts Enquiry', name: d.name, message: lines.join('\n') };
     if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.contact)) body.email = d.contact;
     fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
   }
