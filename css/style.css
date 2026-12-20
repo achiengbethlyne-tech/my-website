@@ -116,3 +116,20 @@ body.noscroll{overflow:hidden}
 .grid2{display:grid;gap:12px}
 @media(min-width:480px){.grid2{grid-template-columns:1fr 1fr}}
 #waAfter{margin-top:10px;background:#e8f5ee;color:#1e7a46;border-color:#bfe3cd}
+
+/* ---------- Phone view: shorter top section (laptop view is unchanged) ---------- */
+@media (max-width: 799px) {
+  .hero { padding: 20px 0 26px; }
+  .hero-in { position: relative; gap: 0; }
+  .hero-photo { position: absolute; top: 4px; right: 20px; }
+  .hero-photo img, .hero-photo .initials { width: 104px; height: 104px; border-width: 3px; }
+  .hero-photo .initials { font-size: 1.8rem; }
+  .hero .eyebrow, .hero h1 { padding-right: 122px; }
+  .hero .eyebrow { font-size: .85rem; margin-bottom: 6px; line-height: 1.35; }
+  .hero h1 { font-size: 1.65rem; margin-bottom: 10px; }
+  .hero .lead { font-size: 1rem; margin: 6px 0 0; }
+  .btns { margin-top: 16px; gap: 8px; }
+  .btn { padding: 9px 16px; font-size: .95rem; }
+  .sec { padding: 34px 0; }
+  .sec h2 { font-size: 1.45rem; }
+}
